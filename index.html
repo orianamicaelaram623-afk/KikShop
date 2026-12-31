@@ -96,31 +96,28 @@ footer p{margin:0;color:var(--muted)}
 </style>
 </head>
 <body>
-    <div class="mona-container">
-    <img src="mona.png" alt="KikShop" class="mona-3d">
-  </div>
 
-  <style>
-    .mona-container {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px 0;
-      perspective: 800px;
-    }
+ <style>
+  .kik-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
 
-    .mona-3d {
-      width: 140px;
-      height: auto;
-      animation: girar3D 5s linear infinite;
-      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.15));
-    }
+  .mona-3d {
+    width: 54px;
+    height: auto;
+    perspective: 600px;
+    animation: girar3D 5s linear infinite;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.14));
+  }
 
-    @keyframes girar3D {
-      from { transform: rotateY(0deg); }
-      to { transform: rotateY(360deg); }
-    }
-  </style>
+  @keyframes girar3D {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(360deg); }
+  }
+</style>
+
 
 
 
@@ -135,7 +132,7 @@ footer p{margin:0;color:var(--muted)}
 <header class="hero">
   <div class="wrap">
     <div class="nav">
-      <span class="logo" id="negocio"></span>
+      <span class="logo kik-brand"><span id="negocio"></span><img src="mona.png" alt="KikShop" class="mona-3d"></span>S
       <a class="btn inline" data-wa="Hola, quiero hacer una consulta.">WhatsApp</a>
     </div>
     <div class="hero-grid">
