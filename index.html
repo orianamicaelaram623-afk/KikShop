@@ -96,6 +96,33 @@ footer p{margin:0;color:var(--muted)}
 </style>
 </head>
 <body>
+    <div class="mona-container">
+    <img src="mona.png" alt="KikShop" class="mona-3d">
+  </div>
+
+  <style>
+    .mona-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 0;
+      perspective: 800px;
+    }
+
+    .mona-3d {
+      width: 140px;
+      height: auto;
+      animation: girar3D 5s linear infinite;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.15));
+    }
+
+    @keyframes girar3D {
+      from { transform: rotateY(0deg); }
+      to { transform: rotateY(360deg); }
+    }
+  </style>
+
+
 
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-tube" viewBox="0 0 120 140"><rect x="30" y="14" width="60" height="18" class="c-pk"></rect><polygon points="30,32 90,32 82,126 38,126" class="c-wh"></polygon><polygon points="32,56 88,56 85.7,82 34.3,82" class="c-vi"></polygon><polygon points="36.3,106 83.7,106 82,126 38,126" class="c-plum"></polygon></symbol>
