@@ -68,10 +68,11 @@ input:focus,textarea:focus{outline:2px solid var(--violet);outline-offset:1px}
 .pitem{display:grid;grid-template-columns:4.2rem 1fr auto;gap:.9rem;align-items:center;padding:.85rem;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .pitem-img{width:4.2rem;height:4.2rem;border-radius:10px;object-fit:cover;background:var(--lilac);display:grid;place-items:center;color:var(--muted);font-size:.75rem;font-weight:700;text-align:center}
 .pitem-info h3{margin:0;font-size:1.08rem;line-height:1.2}
-.pitem-meta{margin:.2rem 0 0;color:var(--muted);font-size:.88rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.pitem-meta{margin:.2rem 0 0;color:var(--muted);font-size:.88rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
 .pitem-desc{margin:.25rem 0 0;color:var(--ink);font-size:.88rem;opacity:.88}
 .pitem-actions{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:flex-end}
 .badge{display:inline-block;padding:.15rem .55rem;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--lilac);color:var(--violet)}
+.badge.cat{background:var(--pink);color:var(--plum)}
 .badge.out{background:var(--danger-bg);color:var(--danger)}
 
 @media (max-width:40rem){
@@ -95,7 +96,6 @@ input:focus,textarea:focus{outline:2px solid var(--violet);outline-offset:1px}
 </header>
 
 <main class="wrap">
-  <!-- PANTALLA DE LOGIN -->
   <section class="card login-box" id="login-view">
     <h1>Ingresar al panel</h1>
     <p class="muted">Usá tu correo y contraseña de administrador de Supabase.</p>
@@ -115,7 +115,6 @@ input:focus,textarea:focus{outline:2px solid var(--violet);outline-offset:1px}
     <p class="notice err" id="login-err" hidden></p>
   </section>
 
-  <!-- PANEL DE GESTIÓN -->
   <section id="admin-view" hidden>
     <div class="card">
       <h2 id="form-title" style="margin:0 0 1rem;color:var(--plum)">Agregar producto</h2>
@@ -124,12 +123,30 @@ input:focus,textarea:focus{outline:2px solid var(--violet);outline-offset:1px}
 
         <label class="f">
           <span>Nombre del producto *</span>
-          <input type="text" id="p-name" required maxlength="120" placeholder="Ej.: Crema Tododia Frutas Rojas">
+          <input type="text" id="p-name" required maxlength="120" placeholder="Ej.: Serum capilar brillo">
         </label>
 
         <label class="f">
-          <span>Marca / Categoría</span>
+          <span>Categoría / Sección</span>
+          <input type="text" id="p-cat" list="cat-options" maxlength="60" placeholder="Ej.: Capilares, Perfumes, Skincare">
+          <datalist id="cat-options">
+            <option value="Capilares">
+            <option value="Skincare">
+            <option value="Perfumes">
+            <option value="Maquillaje">
+            <option value="Cuerpo y baño">
+            <option value="Carteras y accesorios">
+          </datalist>
+        </label>
+
+        <label class="f">
+          <span>Marca</span>
           <input type="text" id="p-marca" maxlength="60" placeholder="Ej.: Natura, Avon, Millanel">
+        </label>
+
+        <label class="f">
+          <span>Stock *</span>
+          <input type="number" id="p-stock" required min="0" step="1" value="1">
         </label>
 
         <label class="f">
@@ -142,12 +159,7 @@ input:focus,textarea:focus{outline:2px solid var(--violet);outline-offset:1px}
           <input type="number" id="p-offer" min="0" step="1" placeholder="Dejá vacío si no está en oferta">
         </label>
 
-        <label class="f">
-          <span>Stock *</span>
-          <input type="number" id="p-stock" required min="0" step="1" value="1">
-        </label>
-
-        <label class="f">
+        <label class="f full">
           <span>Link de imagen (opcional)</span>
           <input type="url" id="p-foto-url" placeholder="https://...">
         </label>
@@ -286,6 +298,7 @@ $("btn-clear-foto").onclick = function(){
 function resetForm(){
   $("p-id").value = "";
   $("p-name").value = "";
+  $("p-cat").value = "";
   $("p-marca").value = "";
   $("p-price").value = "";
   $("p-offer").value = "";
@@ -353,6 +366,12 @@ function renderList(){
 
     var meta = document.createElement("div");
     meta.className = "pitem-meta";
+    if(item.category){
+      var cat = document.createElement("span");
+      cat.className = "badge cat";
+      cat.textContent = item.category;
+      meta.appendChild(cat);
+    }
     if(item.marca){
       var m = document.createElement("span");
       m.className = "badge";
@@ -408,6 +427,7 @@ function renderList(){
 function startEdit(item){
   $("p-id").value = item.id;
   $("p-name").value = item.name || "";
+  $("p-cat").value = item.category || "";
   $("p-marca").value = item.marca || "";
   $("p-price").value = item.price != null ? item.price : "";
   $("p-offer").value = item.offer != null && Number(item.offer) > 0 ? item.offer : "";
@@ -447,6 +467,7 @@ $("prod-form").onsubmit = async function(e){
 
   var payload = {
     name: $("p-name").value.trim(),
+    category: $("p-cat").value.trim() || null,
     marca: $("p-marca").value.trim(),
     price: isNaN(priceVal) ? 0 : priceVal,
     offer: (offerVal && offerVal > 0) ? offerVal : null,
@@ -490,3 +511,4 @@ checkSession();
 </script>
 </body>
 </html>
+
