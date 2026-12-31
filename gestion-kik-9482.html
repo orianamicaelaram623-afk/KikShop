@@ -3,308 +3,490 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
-<title>Panel de administración · KikShop</title>
+<title>Gestión · KikShop</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Figtree:wght@400;600;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
   --pink:#F6D7E3;--plum:#8B1E50;--violet:#6D3FC0;--lilac:#F1ECFA;
   --ink:#2A1030;--bg:#FFFFFF;--muted:#6F5A78;--line:#E9DDEF;
+  --danger:#B42318;--danger-bg:#FEE4E2;--ok:#027A48;--ok-bg:#D1FADF;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root{
     --pink:#2D1530;--plum:#F5A9C8;--violet:#7A4FD6;--lilac:#251B33;
     --ink:#F4E9F7;--bg:#17101C;--muted:#B9A6C4;--line:#33243F;
+    --danger:#F97066;--danger-bg:#3B1210;--ok:#6CE9A6;--ok-bg:#0D2E20;
     color-scheme:dark;
   }
 }
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
-h1,h2,.logo{font-family:Fraunces,Georgia,"Times New Roman",serif}
-.wrap{max-width:68rem;margin:0 auto;padding:0 1.5rem}
-header{background:var(--pink);padding:1.25rem 0}
-header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
-.logo{font-weight:800;font-size:1.5rem;color:var(--plum);margin:0}
-.btn{display:inline-block;text-align:center;background:var(--violet);color:#fff;text-decoration:none;font-weight:700;padding:.7rem 1.35rem;border-radius:999px;border:0;font:inherit;cursor:pointer}
-.btn:hover{filter:brightness(1.1)}
-.btn:disabled{opacity:.6;cursor:wait}
-.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--line)}
-.link{background:none;border:0;color:#B3261E;font:inherit;font-weight:700;cursor:pointer;padding:.25rem}
-.link.neutral{color:var(--muted)}
+h1,h2,h3,.logo{font-family:Fraunces,Georgia,"Times New Roman",serif}
+.wrap{max-width:62rem;margin:0 auto;padding:1.25rem 1.25rem 3rem}
 [hidden]{display:none!important}
-main{padding:2rem 0 4rem}
-.lead{color:var(--muted);max-width:40rem}
-.login-box{max-width:24rem;border:1px solid var(--line);border-radius:12px;padding:1.5rem;margin:2rem auto;display:grid;gap:.9rem}
-.login-box h2{margin:0;color:var(--plum)}
-.login-box input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.6rem}
-.bar{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin:1.25rem 0}
-#status{font-weight:700;color:var(--plum)}
-.row{border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:.9rem;display:grid;gap:.8rem}
-.ph{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap}
-.pv{flex:none;width:4.2rem;height:5.2rem;border-radius:8px;background:var(--lilac);display:grid;place-items:center;overflow:hidden;font-size:.7rem;color:var(--muted);text-align:center}
-.pv img{width:100%;height:100%;object-fit:cover}
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.7rem}
-.f{display:grid;gap:.2rem;font-size:.85rem;color:var(--muted)}
-.row input[type=text],.row input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.55rem}
-.row input[type=file]{font-size:.85rem;max-width:100%}
-.step{display:flex;gap:.3rem}
-.step button{width:2.6rem;flex:none;border:1px solid var(--line);background:var(--lilac);color:var(--ink);border-radius:10px;font-size:1.2rem;cursor:pointer}
-.step input{text-align:center}
+
+header{background:var(--pink);border-bottom:1px solid var(--line)}
+.topbar{max-width:62rem;margin:0 auto;padding:1rem 1.25rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.5rem;color:var(--plum);text-decoration:none}
+.top-actions{display:flex;gap:.5rem;align-items:center}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;background:var(--violet);color:#fff;text-decoration:none;font:inherit;font-weight:700;padding:.65rem 1.2rem;border-radius:999px;border:0;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.6;cursor:default;filter:none}
+.btn.sec{background:var(--lilac);color:var(--ink);border:1px solid var(--line)}
+.btn.del{background:var(--danger-bg);color:var(--danger)}
+.btn.sm{padding:.45rem .85rem;font-size:.9rem}
+
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:1.25rem;box-shadow:0 6px 24px rgba(0,0,0,.04)}
+.login-box{max-width:26rem;margin:3.5rem auto}
+.login-box h1{margin:0 0 .35rem;color:var(--plum);font-size:1.8rem}
+.muted{color:var(--muted);font-size:.95rem;margin:.25rem 0 1rem}
+
+.grid-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.full{grid-column:1/-1}
+label.f{display:grid;gap:.3rem;font-size:.9rem;font-weight:600;color:var(--ink)}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=url],textarea{
+  width:100%;font:inherit;font-weight:400;color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:10px;padding:.65rem .75rem;
+}
+textarea{resize:vertical;min-height:4.5rem}
+input:focus,textarea:focus{outline:2px solid var(--violet);outline-offset:1px}
+
+.form-actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:.5rem}
+.notice{padding:.7rem .95rem;border-radius:10px;font-size:.92rem;font-weight:600;margin:.75rem 0 0}
+.notice.ok{background:var(--ok-bg);color:var(--ok)}
+.notice.err{background:var(--danger-bg);color:var(--danger)}
+
+.preview-row{display:flex;align-items:center;gap:.85rem;flex-wrap:wrap}
+.preview-img{width:4.5rem;height:4.5rem;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:var(--lilac)}
+
+.list-head{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin:1.75rem 0 .85rem}
+.list-head h2{margin:0;color:var(--plum);font-size:1.45rem}
+.plist{display:grid;gap:.75rem}
+.pitem{display:grid;grid-template-columns:4.2rem 1fr auto;gap:.9rem;align-items:center;padding:.85rem;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.pitem-img{width:4.2rem;height:4.2rem;border-radius:10px;object-fit:cover;background:var(--lilac);display:grid;place-items:center;color:var(--muted);font-size:.75rem;font-weight:700;text-align:center}
+.pitem-info h3{margin:0;font-size:1.08rem;line-height:1.2}
+.pitem-meta{margin:.2rem 0 0;color:var(--muted);font-size:.88rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.pitem-desc{margin:.25rem 0 0;color:var(--ink);font-size:.88rem;opacity:.88}
+.pitem-actions{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:flex-end}
+.badge{display:inline-block;padding:.15rem .55rem;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--lilac);color:var(--violet)}
+.badge.out{background:var(--danger-bg);color:var(--danger)}
+
+@media (max-width:40rem){
+  .grid-form{grid-template-columns:1fr}
+  .pitem{grid-template-columns:3.6rem 1fr}
+  .pitem-img{width:3.6rem;height:3.6rem}
+  .pitem-actions{grid-column:1/-1;justify-content:flex-start}
+}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="wrap">
-    <p class="logo">KikShop · Admin</p>
-    <a class="btn ghost" href="index.html">Ver tienda</a>
+  <div class="topbar">
+    <a class="logo" href="./">KikShop · Gestión</a>
+    <div class="top-actions">
+      <a class="btn sec sm" href="./" target="_blank" rel="noopener">Ver catálogo</a>
+      <button type="button" class="btn del sm" id="btn-logout" hidden>Cerrar sesión</button>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
-  <div id="login-view" class="login-box">
-    <h2>Iniciar sesión</h2>
-    <p class="lead" style="margin:0;font-size:.95rem">Ingresá con tu cuenta de administrador para editar precios, stock y fotos.</p>
-    <label class="f"><span>Email</span><input type="email" id="login-email" autocomplete="email"></label>
-    <label class="f"><span>Contraseña</span><input type="password" id="login-pass" autocomplete="current-password"></label>
-    <button type="button" class="btn" id="login-btn">Entrar</button>
-    <span id="login-msg" style="color:#B3261E;font-weight:600;font-size:.9rem"></span>
-  </div>
+  <!-- PANTALLA DE LOGIN -->
+  <section class="card login-box" id="login-view">
+    <h1>Ingresar al panel</h1>
+    <p class="muted">Usá tu correo y contraseña de administrador de Supabase.</p>
+    <form id="login-form" class="grid-form">
+      <label class="f full">
+        <span>Correo electrónico</span>
+        <input type="email" id="login-email" required autocomplete="username" placeholder="tu@correo.com">
+      </label>
+      <label class="f full">
+        <span>Contraseña</span>
+        <input type="password" id="login-pass" required autocomplete="current-password" placeholder="••••••••">
+      </label>
+      <div class="full">
+        <button type="submit" class="btn" id="btn-login" style="width:100%">Entrar</button>
+      </div>
+    </form>
+    <p class="notice err" id="login-err" hidden></p>
+  </section>
 
-  <div id="admin-panel" hidden>
-    <p class="lead">Cambiá precios, ofertas, stock y fotos. Tocá <strong>Guardar cambios</strong> para que se actualice en la tienda de tus clientes al instante.</p>
-    <div class="bar">
-      <button type="button" class="btn" id="a-add">+ Agregar producto</button>
-      <button type="button" class="btn" id="a-save">Guardar cambios</button>
-      <button type="button" class="link neutral" id="a-logout">Cerrar sesión</button>
-      <span id="status" role="status" aria-live="polite"></span>
+  <!-- PANEL DE GESTIÓN -->
+  <section id="admin-view" hidden>
+    <div class="card">
+      <h2 id="form-title" style="margin:0 0 1rem;color:var(--plum)">Agregar producto</h2>
+      <form id="prod-form" class="grid-form">
+        <input type="hidden" id="p-id">
+
+        <label class="f">
+          <span>Nombre del producto *</span>
+          <input type="text" id="p-name" required maxlength="120" placeholder="Ej.: Crema Tododia Frutas Rojas">
+        </label>
+
+        <label class="f">
+          <span>Marca / Categoría</span>
+          <input type="text" id="p-marca" maxlength="60" placeholder="Ej.: Natura, Avon, Millanel">
+        </label>
+
+        <label class="f">
+          <span>Precio ($) *</span>
+          <input type="number" id="p-price" required min="0" step="1" placeholder="9000">
+        </label>
+
+        <label class="f">
+          <span>Precio oferta ($) (opcional)</span>
+          <input type="number" id="p-offer" min="0" step="1" placeholder="Dejá vacío si no está en oferta">
+        </label>
+
+        <label class="f">
+          <span>Stock *</span>
+          <input type="number" id="p-stock" required min="0" step="1" value="1">
+        </label>
+
+        <label class="f">
+          <span>Link de imagen (opcional)</span>
+          <input type="url" id="p-foto-url" placeholder="https://...">
+        </label>
+
+        <label class="f full">
+          <span>O subir imagen desde tu celu/PC (opcional)</span>
+          <input type="file" id="p-foto-file" accept="image/jpeg,image/png,image/webp">
+        </label>
+
+        <div class="full preview-row" id="preview-wrap" hidden>
+          <img id="preview-img" class="preview-img" alt="Vista previa">
+          <button type="button" class="btn sec sm" id="btn-clear-foto">Quitar imagen</button>
+        </div>
+
+        <label class="f full">
+          <span>Descripción (opcional)</span>
+          <textarea id="p-desc" rows="3" maxlength="500" placeholder="Ej.: Aroma dulce frutal, 400 ml, hidratación prolongada."></textarea>
+        </label>
+
+        <div class="full form-actions">
+          <button type="submit" class="btn" id="btn-save">Guardar producto</button>
+          <button type="button" class="btn sec" id="btn-cancel" hidden>Cancelar edición</button>
+        </div>
+      </form>
+      <p class="notice" id="form-msg" hidden></p>
     </div>
-    <div id="rows"></div>
-  </div>
+
+    <div class="list-head">
+      <h2>Productos cargados (<span id="p-count">0</span>)</h2>
+      <button type="button" class="btn sec sm" id="btn-refresh">Actualizar lista</button>
+    </div>
+    <div class="plist" id="plist"><p class="muted">Cargando…</p></div>
+  </section>
 </main>
 
 <script>
-/* =========================================================
-   CONFIGURACIÓN DE SUPABASE (MISMOS DATOS QUE index.html)
-   ========================================================= */
 var SUPABASE_URL = "https://sbblblsbvqniwdxscprp.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable_8NghrDHJQJIQSI_XAKyv_w_HbXLCvDR";
-
-var sbConfigured = SUPABASE_URL.indexOf("TU-PROYECTO") === -1 && SUPABASE_ANON_KEY.indexOf("TU_ANON") === -1;
-var sb = (sbConfigured && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 var products = [];
-var deletedIds = [];
-var timer;
+var currentFotoData = "";
 
-function $(id){return document.getElementById(id)}
-function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function validPhoto(f){
-  return typeof f==="string" && (
-    /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(f) ||
-    /^https?:\/\/.+/.test(f)
-  );
+function $(id){ return document.getElementById(id); }
+function money(n){ return new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:0}).format(Number(n)||0); }
+function showMsg(el, text, type){
+  el.textContent = text;
+  el.className = "notice " + (type || "ok");
+  el.hidden = false;
 }
-function flash(m){$("status").textContent=m;clearTimeout(timer);timer=setTimeout(function(){$("status").textContent=""},4500)}
-function twoStep(btn,label,action){
-  var armed=false,t;
-  btn.onclick=function(){
-    if(armed){clearTimeout(t);action();return}
-    armed=true;btn.textContent="¿Seguro? Tocá de nuevo";
-    t=setTimeout(function(){armed=false;btn.textContent=label},3000);
+
+async function checkSession(){
+  var res = await sb.auth.getSession();
+  var session = res.data && res.data.session;
+  if(session){
+    $("login-view").hidden = true;
+    $("admin-view").hidden = false;
+    $("btn-logout").hidden = false;
+    loadProducts();
+  } else {
+    $("login-view").hidden = false;
+    $("admin-view").hidden = true;
+    $("btn-logout").hidden = true;
+  }
+}
+
+$("login-form").onsubmit = async function(e){
+  e.preventDefault();
+  $("login-err").hidden = true;
+  var btn = $("btn-login");
+  btn.disabled = true;
+  btn.textContent = "Ingresando…";
+  var email = $("login-email").value.trim();
+  var password = $("login-pass").value;
+  var res = await sb.auth.signInWithPassword({ email: email, password: password });
+  btn.disabled = false;
+  btn.textContent = "Entrar";
+  if(res.error){
+    showMsg($("login-err"), "Error al ingresar: " + res.error.message, "err");
+    return;
+  }
+  checkSession();
+};
+
+$("btn-logout").onclick = async function(){
+  await sb.auth.signOut();
+  resetForm();
+  checkSession();
+};
+
+function updatePreview(src){
+  if(src){
+    $("preview-img").src = src;
+    $("preview-wrap").hidden = false;
+  } else {
+    $("preview-img").removeAttribute("src");
+    $("preview-wrap").hidden = true;
+  }
+}
+
+$("p-foto-url").oninput = function(){
+  var url = $("p-foto-url").value.trim();
+  if(url){
+    currentFotoData = "";
+    $("p-foto-file").value = "";
+    updatePreview(url);
+  } else if(!currentFotoData){
+    updatePreview("");
+  }
+};
+
+$("p-foto-file").onchange = function(e){
+  var file = e.target.files && e.target.files[0];
+  if(!file) return;
+  if(file.size > 1.5 * 1024 * 1024){
+    showMsg($("form-msg"), "La imagen es muy pesada. Elegí una más liviana (menos de 1.5 MB).", "err");
+    $("p-foto-file").value = "";
+    return;
+  }
+  var reader = new FileReader();
+  reader.onload = function(){
+    currentFotoData = String(reader.result || "");
+    $("p-foto-url").value = "";
+    updatePreview(currentFotoData);
   };
+  reader.readAsDataURL(file);
+};
+
+$("btn-clear-foto").onclick = function(){
+  currentFotoData = "";
+  $("p-foto-url").value = "";
+  $("p-foto-file").value = "";
+  updatePreview("");
+};
+
+function resetForm(){
+  $("p-id").value = "";
+  $("p-name").value = "";
+  $("p-marca").value = "";
+  $("p-price").value = "";
+  $("p-offer").value = "";
+  $("p-stock").value = "1";
+  $("p-foto-url").value = "";
+  $("p-foto-file").value = "";
+  $("p-desc").value = "";
+  currentFotoData = "";
+  updatePreview("");
+  $("form-title").textContent = "Agregar producto";
+  $("btn-save").textContent = "Guardar producto";
+  $("btn-cancel").hidden = true;
 }
-function field(label,input){var l=el("label","f");l.appendChild(el("span",null,label));l.appendChild(input);return l}
-function inp(type,v,ph){
-  var i=el("input");i.type=type;
-  if(type==="number"){i.inputMode="numeric";i.min="0"}
-  i.value=(v==null||(v===0&&type==="number"&&ph))?"":v;
-  if(ph)i.placeholder=ph;
-  return i;
-}
-function resize(file,cb){
-  var r=new FileReader();
-  r.onload=function(){
-    var im=new Image();
-    im.onload=function(){
-      var s=Math.min(1,700/Math.max(im.width,im.height)),cv=document.createElement("canvas");
-      cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
-      var cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);
-      cb(cv.toDataURL("image/jpeg",.78));
-    };
-    im.onerror=function(){cb(null)};im.src=r.result;
-  };
-  r.onerror=function(){cb(null)};r.readAsDataURL(file);
-}
+
+$("btn-cancel").onclick = function(){
+  resetForm();
+  $("form-msg").hidden = true;
+};
 
 async function loadProducts(){
-  if(!sb){
-    products = [
-      {id:1, name:"Crema de manos (ejemplo)", marca:"Natura", price:9000, offer:3500, stock:12, foto:"", _isNew:false}
-    ];
-    renderAdmin();
-    flash("Modo demo: configurá SUPABASE_URL y SUPABASE_ANON_KEY.");
-    return;
-  }
-  var res = await sb.from("products").select("*").order("id", {ascending:true});
+  var box = $("plist");
+  box.innerHTML = '<p class="muted">Cargando productos…</p>';
+  var res = await sb.from("products").select("*").order("id", { ascending: true });
   if(res.error){
-    flash("Error al cargar productos: " + res.error.message);
+    box.innerHTML = '<p class="notice err">Error al cargar: ' + res.error.message + '</p>';
     return;
   }
-  products = (res.data || []).map(function(p){
-    return {
-      id: p.id,
-      name: p.name || "",
-      marca: p.marca || "",
-      price: Number(p.price) || 0,
-      offer: p.offer != null && Number(p.offer) > 0 ? Number(p.offer) : null,
-      stock: Math.max(0, Math.floor(Number(p.stock)) || 0),
-      foto: p.foto || "",
-      _isNew: false
-    };
+  products = res.data || [];
+  $("p-count").textContent = products.length;
+  renderList();
+}
+
+function renderList(){
+  var box = $("plist");
+  box.textContent = "";
+  if(!products.length){
+    var p = document.createElement("p");
+    p.className = "muted";
+    p.textContent = "Todavía no hay productos cargados.";
+    box.appendChild(p);
+    return;
+  }
+  products.forEach(function(item){
+    var row = document.createElement("article");
+    row.className = "pitem";
+
+    if(item.foto){
+      var im = document.createElement("img");
+      im.className = "pitem-img";
+      im.src = item.foto;
+      im.alt = item.name || "";
+      row.appendChild(im);
+    } else {
+      var ph = document.createElement("div");
+      ph.className = "pitem-img";
+      ph.textContent = "Sin foto";
+      row.appendChild(ph);
+    }
+
+    var info = document.createElement("div");
+    info.className = "pitem-info";
+    var h3 = document.createElement("h3");
+    h3.textContent = item.name || "(Sin nombre)";
+    info.appendChild(h3);
+
+    var meta = document.createElement("div");
+    meta.className = "pitem-meta";
+    if(item.marca){
+      var m = document.createElement("span");
+      m.className = "badge";
+      m.textContent = item.marca;
+      meta.appendChild(m);
+    }
+    var pr = document.createElement("strong");
+    if(item.offer && Number(item.offer) > 0 && Number(item.offer) < Number(item.price)){
+      pr.textContent = money(item.offer) + " (antes " + money(item.price) + ")";
+    } else {
+      pr.textContent = money(item.price);
+    }
+    meta.appendChild(pr);
+
+    var st = document.createElement("span");
+    var stockNum = Math.max(0, Math.floor(Number(item.stock)) || 0);
+    st.className = "badge" + (stockNum === 0 ? " out" : "");
+    st.textContent = stockNum === 0 ? "Agotado" : "Stock: " + stockNum;
+    meta.appendChild(st);
+    info.appendChild(meta);
+
+    if(item.description){
+      var desc = document.createElement("p");
+      desc.className = "pitem-desc";
+      desc.textContent = item.description;
+      info.appendChild(desc);
+    }
+
+    row.appendChild(info);
+
+    var actions = document.createElement("div");
+    actions.className = "pitem-actions";
+    var bEdit = document.createElement("button");
+    bEdit.type = "button";
+    bEdit.className = "btn sec sm";
+    bEdit.textContent = "Editar";
+    bEdit.onclick = function(){ startEdit(item); };
+
+    var bDel = document.createElement("button");
+    bDel.type = "button";
+    bDel.className = "btn del sm";
+    bDel.textContent = "Borrar";
+    bDel.onclick = function(){ deleteProduct(item); };
+
+    actions.appendChild(bEdit);
+    actions.appendChild(bDel);
+    row.appendChild(actions);
+
+    box.appendChild(row);
   });
-  renderAdmin();
 }
 
-function renderAdmin(){
-  var box=$("rows");box.textContent="";
-  products.forEach(function(p,i){
-    var r=el("div","row"),top=el("div","ph"),pv=el("div","pv");
-    function showPv(){
-      pv.textContent="";
-      if(validPhoto(p.foto)){var im=el("img");im.alt="";im.src=p.foto;pv.appendChild(im)}
-      else pv.textContent="Sin foto";
-    }
-    showPv();
+function startEdit(item){
+  $("p-id").value = item.id;
+  $("p-name").value = item.name || "";
+  $("p-marca").value = item.marca || "";
+  $("p-price").value = item.price != null ? item.price : "";
+  $("p-offer").value = item.offer != null && Number(item.offer) > 0 ? item.offer : "";
+  $("p-stock").value = item.stock != null ? item.stock : 0;
+  $("p-desc").value = item.description || "";
 
-    var side=el("div"),up=inp("file");up.accept="image/*";
-    up.onchange=function(){
-      var f=up.files&&up.files[0];if(!f)return;
-      flash("Procesando foto…");
-      resize(f,function(d){
-        if(!d){flash("No se pudo leer esa foto");return}
-        p.foto=d;showPv();flash("Foto lista. Tocá Guardar cambios.");
-      });
-    };
-    var quitar=el("button","link neutral","Quitar foto");
-    quitar.type="button";
-    quitar.onclick=function(){p.foto="";showPv();flash("Tocá Guardar cambios.")};
-    side.appendChild(up);side.appendChild(quitar);
-    top.appendChild(pv);top.appendChild(side);r.appendChild(top);
-
-    var name=inp("text",p.name),marca=inp("text",p.marca);
-    name.onchange=function(){p.name=name.value.trim();flash("Falta guardar cambios.")};
-    marca.onchange=function(){p.marca=marca.value.trim();flash("Falta guardar cambios.")};
-    var price=inp("number",p.price),offer=inp("number",p.offer||"","Sin oferta"),stock=inp("number",p.stock);
-    price.onchange=function(){
-      var v=parseFloat(price.value);if(!(v>0)){price.value=p.price;return}
-      p.price=v;if(p.offer>=v){p.offer=null;offer.value=""}
-      flash("Falta guardar cambios.");
-    };
-    offer.onchange=function(){
-      if(offer.value===""){p.offer=null;flash("Falta guardar cambios.");return}
-      var v=parseFloat(offer.value);
-      if(v>0&&v<p.price){p.offer=v;flash("Falta guardar cambios.")}
-      else{offer.value=p.offer||"";flash("La oferta debe ser menor al precio")}
-    };
-    function setStock(n){n=Math.max(0,Math.floor(Number(n))||0);p.stock=n;stock.value=n;flash("Falta guardar cambios.")}
-    stock.onchange=function(){setStock(stock.value)};
-    var mi=el("button",null,"−"),pl=el("button",null,"+");mi.type=pl.type="button";
-    mi.setAttribute("aria-label","Restar uno");pl.setAttribute("aria-label","Sumar uno");
-    mi.onclick=function(){setStock(p.stock-1)};pl.onclick=function(){setStock(p.stock+1)};
-    var st=el("div","step");st.appendChild(mi);st.appendChild(stock);st.appendChild(pl);
-    var sl=el("div","f");sl.appendChild(el("span",null,"Stock"));sl.appendChild(st);
-
-    var fs=el("div","fields");
-    [field("Nombre",name),field("Marca",marca),field("Precio",price),field("Precio de oferta",offer)].forEach(function(x){fs.appendChild(x)});
-    fs.appendChild(sl);r.appendChild(fs);
-
-    var del=el("button","link","Eliminar producto");del.type="button";
-    twoStep(del,"Eliminar producto",function(){
-      if(!p._isNew && p.id) deletedIds.push(p.id);
-      products.splice(i,1);renderAdmin();flash("Falta guardar cambios.");
-    });
-    r.appendChild(del);box.appendChild(r);
-  });
-}
-
-async function guardar(){
-  for(var i=0;i<products.length;i++){
-    var p=products[i];
-    if(!String(p.name).trim()||!(p.price>0)){
-      flash("Revisá el producto "+(i+1)+": falta el nombre o el precio.");
-      return;
-    }
+  var f = item.foto || "";
+  if(/^data:image\//.test(f)){
+    currentFotoData = f;
+    $("p-foto-url").value = "";
+    updatePreview(f);
+  } else {
+    currentFotoData = "";
+    $("p-foto-url").value = f;
+    updatePreview(f);
   }
-  if(!sb){
-    flash("Configurá SUPABASE_URL y SUPABASE_ANON_KEY para guardar.");
+  $("p-foto-file").value = "";
+
+  $("form-title").textContent = "Editando: " + (item.name || "");
+  $("btn-save").textContent = "Guardar cambios";
+  $("btn-cancel").hidden = false;
+  $("form-msg").hidden = true;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("prod-form").onsubmit = async function(e){
+  e.preventDefault();
+  var btn = $("btn-save");
+  btn.disabled = true;
+  $("form-msg").hidden = true;
+
+  var id = $("p-id").value;
+  var priceVal = Number($("p-price").value);
+  var offerRaw = $("p-offer").value.trim();
+  var offerVal = offerRaw === "" ? null : Number(offerRaw);
+  var fotoFinal = currentFotoData || $("p-foto-url").value.trim() || "";
+
+  var payload = {
+    name: $("p-name").value.trim(),
+    marca: $("p-marca").value.trim(),
+    price: isNaN(priceVal) ? 0 : priceVal,
+    offer: (offerVal && offerVal > 0) ? offerVal : null,
+    stock: Math.max(0, Math.floor(Number($("p-stock").value)) || 0),
+    foto: fotoFinal,
+    description: $("p-desc").value.trim() || null
+  };
+
+  var res;
+  if(id){
+    res = await sb.from("products").update(payload).eq("id", id);
+  } else {
+    res = await sb.from("products").insert([payload]);
+  }
+
+  btn.disabled = false;
+  if(res.error){
+    showMsg($("form-msg"), "No se pudo guardar: " + res.error.message, "err");
     return;
   }
-  var btn=$("a-save");btn.disabled=true;flash("Guardando en Supabase…");
-  try{
-    if(deletedIds.length){
-      var dRes = await sb.from("products").delete().in("id", deletedIds);
-      if(dRes.error) throw dRes.error;
-      deletedIds = [];
-    }
-    var toInsert = products.filter(function(p){return p._isNew}).map(function(p){
-      return {name:p.name, marca:p.marca, price:p.price, offer:p.offer||null, stock:p.stock, foto:p.foto||""};
-    });
-    var toUpdate = products.filter(function(p){return !p._isNew}).map(function(p){
-      return {id:p.id, name:p.name, marca:p.marca, price:p.price, offer:p.offer||null, stock:p.stock, foto:p.foto||""};
-    });
-    if(toInsert.length){
-      var iRes = await sb.from("products").insert(toInsert);
-      if(iRes.error) throw iRes.error;
-    }
-    if(toUpdate.length){
-      var uRes = await sb.from("products").upsert(toUpdate);
-      if(uRes.error) throw uRes.error;
-    }
-    await loadProducts();
-    flash("Listo, la tienda se actualizó en la base de datos.");
-  }catch(err){
-    console.error(err);
-    flash("Error al guardar: " + (err.message || "revisá permisos/sesión."));
-  }finally{
-    btn.disabled=false;
-  }
-}
 
-$("a-add").onclick=function(){
-  products.unshift({id:Date.now(),name:"Producto nuevo",marca:"",price:1000,offer:null,stock:1,foto:"",_isNew:true});
-  renderAdmin();flash("Completá los datos del producto nuevo.");
-};
-$("a-save").onclick=guardar;
-$("login-btn").onclick=async function(){
-  if(!sb){$("login-msg").textContent="Primero configurá Supabase en el código.";return}
-  var email=$("login-email").value.trim(), pass=$("login-pass").value;
-  $("login-msg").textContent="";
-  var res=await sb.auth.signInWithPassword({email:email,password:pass});
-  if(res.error){$("login-msg").textContent="Email o contraseña incorrectos.";return}
-  $("login-view").hidden=true;$("admin-panel").hidden=false;
-  await loadProducts();
-};
-$("a-logout").onclick=async function(){
-  if(sb) await sb.auth.signOut();
-  $("admin-panel").hidden=true;$("login-view").hidden=false;
+  showMsg($("form-msg"), id ? "Producto actualizado correctamente." : "Producto agregado correctamente.", "ok");
+  resetForm();
+  loadProducts();
 };
 
-async function init(){
-  if(!sb){
-    $("login-view").hidden=true;$("admin-panel").hidden=false;
-    await loadProducts();
+async function deleteProduct(item){
+  if(!confirm('¿Seguro que querés borrar "' + item.name + '"?')) return;
+  var res = await sb.from("products").delete().eq("id", item.id);
+  if(res.error){
+    showMsg($("form-msg"), "Error al borrar: " + res.error.message, "err");
     return;
   }
-  var sess = await sb.auth.getSession();
-  if(sess.data && sess.data.session){
-    $("login-view").hidden=true;$("admin-panel").hidden=false;
-    await loadProducts();
-  }
+  showMsg($("form-msg"), "Producto borrado.", "ok");
+  if(String($("p-id").value) === String(item.id)) resetForm();
+  loadProducts();
 }
-init();
+
+$("btn-refresh").onclick = loadProducts;
+checkSession();
 </script>
 </body>
 </html>
