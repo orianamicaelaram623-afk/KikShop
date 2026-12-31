@@ -60,9 +60,11 @@ h1,h2,h3,.logo,.now{font-family:Fraunces,Georgia,"Times New Roman",serif}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:1.25rem;padding:2rem 0 4rem}
 .card{display:flex;flex-direction:column;gap:.6rem}
-.thumb{background:var(--lilac);aspect-ratio:4/5;display:grid;place-items:center;border-radius:8px;overflow:hidden}
+.thumb{width:100%;border:0;padding:0;background:var(--lilac);aspect-ratio:4/5;display:grid;place-items:center;border-radius:8px;overflow:hidden;cursor:pointer;position:relative}
+.thumb:hover{filter:brightness(.98)}
 .thumb svg{width:62%;height:auto}
 .thumb img{width:100%;height:100%;object-fit:cover}
+.zoom-tag{position:absolute;right:.5rem;bottom:.5rem;background:rgba(42,16,48,.78);color:#fff;font-size:.72rem;font-weight:700;padding:.22rem .55rem;border-radius:999px;pointer-events:none}
 .info{display:flex;flex-direction:column;gap:.2rem}
 .marca{margin:0;color:var(--muted);font-size:.9rem}
 .pname{font-size:1.15rem;font-weight:700;line-height:1.2;margin:0}
@@ -76,7 +78,7 @@ h1,h2,h3,.logo,.now{font-family:Fraunces,Georgia,"Times New Roman",serif}
 .deal .thumb svg{width:70%}
 .deal .info{padding:1.25rem 1.25rem 1.25rem 0}
 .deal .now{font-size:2.2rem}
-.pct{position:absolute;top:.75rem;left:.75rem;width:4.4rem;height:4.4rem;border-radius:50%;background:var(--violet);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;line-height:1.05}
+.pct{position:absolute;top:.75rem;left:.75rem;width:4.4rem;height:4.4rem;border-radius:50%;background:var(--violet);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;line-height:1.05;pointer-events:none}
 .pct b{font-family:Fraunces,Georgia,serif;font-size:1.3rem}
 @media (max-width:36rem){.deal{grid-column:1/-1}.deal .now{font-size:1.7rem}}
 .msg{color:var(--muted);grid-column:1/-1}
@@ -99,6 +101,18 @@ footer p{margin:0;color:var(--muted)}
 .qb{width:2.2rem;height:2.2rem;border-radius:50%;border:1px solid var(--line);background:var(--lilac);color:var(--ink);font-size:1.1rem;cursor:pointer}
 .ct{display:flex;justify-content:space-between;font-size:1.2rem}
 .cartpanel input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.6rem}
+
+/* Modal de detalle del producto */
+.detailwrap{position:fixed;inset:0;z-index:35;background:rgba(20,8,26,.65);display:grid;place-items:center;padding:1rem}
+.detailpanel{width:100%;max-width:42rem;max-height:90vh;overflow:auto;background:var(--bg);border-radius:16px;padding:1.25rem;display:grid;grid-template-columns:1fr 1.1fr;gap:1.25rem;box-shadow:0 18px 48px rgba(0,0,0,.35)}
+.detail-media{background:var(--lilac);border-radius:12px;min-height:16rem;display:grid;place-items:center;overflow:hidden;padding:.75rem}
+.detail-media img{width:100%;height:100%;max-height:24rem;object-fit:contain;border-radius:8px}
+.detail-media svg{width:65%;max-height:16rem;height:auto}
+.detail-info{display:flex;flex-direction:column;gap:.55rem}
+.detail-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem}
+.detail-info h2{margin:0;font-size:1.55rem;line-height:1.15;color:var(--plum)}
+.detail-desc{margin:.25rem 0 .5rem;color:var(--ink);font-size:.98rem;white-space:pre-line}
+@media (max-width:42rem){.detailpanel{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -136,6 +150,26 @@ footer p{margin:0;color:var(--muted)}
 
 <main class="wrap" id="shop"><div class="grid" id="grid"><p class="msg">Cargando productos…</p></div></main>
 
+<div class="detailwrap" id="detail" hidden>
+  <div class="detailpanel" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="detail-media" id="detail-media"></div>
+    <div class="detail-info">
+      <div class="detail-top">
+        <div>
+          <p class="marca" id="detail-marca"></p>
+          <h2 id="detail-title"></h2>
+        </div>
+        <button type="button" class="link" id="detail-close" aria-label="Cerrar detalle">Cerrar ✕</button>
+      </div>
+      <p class="price" id="detail-price"></p>
+      <p class="stock" id="detail-stock"></p>
+      <p class="detail-desc" id="detail-desc"></p>
+      <button type="button" class="btn" id="detail-add">Agregar al carrito</button>
+      <a class="btn off" id="detail-wa" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+    </div>
+  </div>
+</div>
+
 <button type="button" class="cartbar" id="cartbar" hidden><span id="cart-count"></span><span id="cart-total"></span><span>Ver pedido</span></button>
 <div class="cartwrap" id="cart" hidden>
   <div class="cartpanel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
@@ -161,12 +195,12 @@ var NEGOCIO = "KikShop";
 var WHATSAPP = "5493624607577";
 
 var FALLBACK_PRODUCTS = [
-  {id:1, name:"Crema de manos (ejemplo)", marca:"Natura", price:9000, offer:3500, stock:12, foto:""},
-  {id:2, name:"Perfume floral 50 ml (ejemplo)", marca:"Avon", price:18500, offer:null, stock:6, foto:""},
-  {id:3, name:"Labial mate (ejemplo)", marca:"Avon", price:3800, offer:null, stock:3, foto:""},
-  {id:4, name:"Shampoo reparador (ejemplo)", marca:"Millanel", price:5200, offer:4500, stock:0, foto:""},
-  {id:5, name:"Acondicionador (ejemplo)", marca:"Millanel", price:5200, offer:null, stock:8, foto:""},
-  {id:6, name:"Accesorio de ejemplo", marca:"Bagues Arbell", price:6900, offer:null, stock:9, foto:""}
+  {id:1, name:"Crema de manos (ejemplo)", marca:"Natura", price:9000, offer:3500, stock:12, foto:"", description:"Hidratación rápida para manos y cutículas, ideal para llevar en la cartera."},
+  {id:2, name:"Perfume floral 50 ml (ejemplo)", marca:"Avon", price:18500, offer:null, stock:6, foto:"", description:"Fragancia floral suave de uso diario con excelente fijación."},
+  {id:3, name:"Labial mate (ejemplo)", marca:"Avon", price:3800, offer:null, stock:3, foto:"", description:"Acabado aterciopelado de larga duración sin resecar los labios."},
+  {id:4, name:"Shampoo reparador (ejemplo)", marca:"Millanel", price:5200, offer:4500, stock:0, foto:"", description:"Limpieza suave enfocada en brillo y recuperación del cabello."},
+  {id:5, name:"Acondicionador (ejemplo)", marca:"Millanel", price:5200, offer:null, stock:8, foto:"", description:"Desenreda al instante y deja el cabello más manejable."},
+  {id:6, name:"Accesorio de ejemplo", marca:"Bagues Arbell", price:6900, offer:null, stock:9, foto:"", description:"Complemento práctico para completar tu rutina o regalo."}
 ];
 
 var sbConfigured = SUPABASE_URL.indexOf("TU-PROYECTO") === -1 && SUPABASE_ANON_KEY.indexOf("TU_ANON") === -1;
@@ -174,6 +208,7 @@ var sb = (sbConfigured && window.supabase) ? window.supabase.createClient(SUPABA
 
 var products = [];
 var filter = "Todas";
+var activeDetailId = null;
 var NS = "http://www.w3.org/2000/svg";
 
 function $(id){return document.getElementById(id)}
@@ -193,6 +228,10 @@ function arte(name){
   if(/labial|rouge|gloss/.test(n))return "lipstick";
   if(/shampoo|champ|acondicionador|enjuague|jab/.test(n))return "bottle";
   return "jar";
+}
+function fallbackDescription(p){
+  var base = p.marca ? (p.name + " de " + p.marca) : p.name;
+  return base + ". Consultá disponibilidad de tonos, aromas o entrega antes de confirmar tu pedido.";
 }
 function icon(id){
   var s=document.createElementNS(NS,"svg");
@@ -226,11 +265,74 @@ async function loadProducts(){
       price: Number(p.price) || 0,
       offer: p.offer != null && Number(p.offer) > 0 ? Number(p.offer) : null,
       stock: Math.max(0, Math.floor(Number(p.stock)) || 0),
-      foto: p.foto || ""
+      foto: p.foto || "",
+      description: (p.description || p.descripcion || "").trim()
     };
   });
   render();
   renderCart();
+}
+
+function openDetail(p){
+  activeDetailId = p.id;
+  var price = Number(p.price) || 0;
+  var offer = Number(p.offer) || 0;
+  var stock = stockOf(p);
+  var deal = offer > 0 && offer < price;
+
+  var media = $("detail-media");
+  media.textContent = "";
+  if(validPhoto(p.foto)){
+    var im = el("img");
+    im.src = p.foto;
+    im.alt = p.name;
+    media.appendChild(im);
+  } else {
+    media.appendChild(icon(arte(p.name)));
+  }
+
+  $("detail-marca").textContent = p.marca || "Catálogo KikShop";
+  $("detail-title").textContent = p.name;
+
+  var pr = $("detail-price");
+  pr.textContent = "";
+  if(deal){
+    pr.appendChild(el("span","now",money(offer)));
+    pr.appendChild(el("s","old",money(price)));
+  } else {
+    pr.appendChild(el("span","now",money(price)));
+  }
+
+  $("detail-stock").textContent = stock <= 0 ? "Agotado" : stock <= 3 ? "Últimas " + stock + " unidades" : "Disponible (" + stock + " en stock)";
+  $("detail-desc").textContent = p.description || fallbackDescription(p);
+
+  var addBtn = $("detail-add");
+  if(stock > 0){
+    addBtn.className = "btn";
+    addBtn.disabled = false;
+    addBtn.textContent = "Agregar al carrito";
+    addBtn.onclick = function(){
+      addCart(p.id);
+      addBtn.textContent = "Agregado ✓";
+      setTimeout(function(){addBtn.textContent = "Agregar al carrito"}, 1200);
+    };
+  } else {
+    addBtn.className = "btn off";
+    addBtn.disabled = true;
+    addBtn.textContent = "Agotado";
+    addBtn.onclick = null;
+  }
+
+  var waBtn = $("detail-wa");
+  waBtn.className = "btn off";
+  waBtn.href = waLink("Hola, quiero consultar por: " + p.name + (p.marca ? " (" + p.marca + ")" : "") + ".");
+
+  $("detail").hidden = false;
+}
+
+function closeDetail(){
+  $("detail").hidden = true;
+  activeDetailId = null;
 }
 
 function render(){
@@ -257,9 +359,14 @@ function render(){
     var price=Number(p.price)||0, offer=Number(p.offer)||0, stock=Math.max(0,Math.floor(Number(p.stock))||0);
     var deal=offer>0&&offer<price;
     var c=el("article","card"+(deal?" deal":"")+(stock<=0?" out":""));
-    var t=el("div","thumb");
+
+    var t=el("button","thumb");
+    t.type="button";
+    t.setAttribute("aria-label","Ver detalle de " + p.name);
     if(validPhoto(p.foto)){var im=el("img");im.alt=p.name;im.src=p.foto;t.appendChild(im)}
     else t.appendChild(icon(arte(p.name)));
+    t.appendChild(el("span","zoom-tag","Ver más"));
+    t.onclick=function(){openDetail(p)};
     c.appendChild(t);
 
     if(deal){
@@ -271,7 +378,10 @@ function render(){
 
     var info=el("div","info");
     if(p.marca)info.appendChild(el("p","marca",p.marca));
-    info.appendChild(el("h3","pname",p.name));
+    var h3=el("h3","pname",p.name);
+    h3.style.cursor="pointer";
+    h3.onclick=function(){openDetail(p)};
+    info.appendChild(h3);
     var pr=el("p","price");
     if(deal){pr.appendChild(el("span","now",money(offer)));pr.appendChild(el("s","old",money(price)))}
     else pr.appendChild(el("span","now",money(price)));
@@ -340,12 +450,20 @@ function renderCart(){
   if(n===0)$("cart").hidden=true;
 }
 
+$("detail-close").onclick=closeDetail;
+$("detail").onclick=function(e){if(e.target===$("detail"))closeDetail()};
+
 $("cartbar").onclick=function(){$("cart").hidden=false};
 $("cart-close").onclick=function(){$("cart").hidden=true};
 $("cart").onclick=function(e){if(e.target===$("cart"))$("cart").hidden=true};
 $("cart-clear").onclick=function(){cart={};saveCart();renderCart()};
 $("cart-name").oninput=renderCart;
-document.addEventListener("keydown",function(e){if(e.key==="Escape")$("cart").hidden=true});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){
+    if(!$("detail").hidden)closeDetail();
+    else $("cart").hidden=true;
+  }
+});
 
 $("negocio").textContent=NEGOCIO;
 $("negocio2").textContent=NEGOCIO;
@@ -357,4 +475,5 @@ loadProducts();
 </script>
 </body>
 </html>
+
 
