@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel de administración · KikShop</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Figtree:wght@400;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --pink:#F6D7E3;--plum:#8B1E50;--violet:#6D3FC0;--lilac:#F1ECFA;
+  --ink:#2A1030;--bg:#FFFFFF;--muted:#6F5A78;--line:#E9DDEF;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --pink:#2D1530;--plum:#F5A9C8;--violet:#7A4FD6;--lilac:#251B33;
+    --ink:#F4E9F7;--bg:#17101C;--muted:#B9A6C4;--line:#33243F;
+    color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+h1,h2,.logo{font-family:Fraunces,Georgia,"Times New Roman",serif}
+.wrap{max-width:68rem;margin:0 auto;padding:0 1.5rem}
+header{background:var(--pink);padding:1.25rem 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.5rem;color:var(--plum);margin:0}
+.btn{display:inline-block;text-align:center;background:var(--violet);color:#fff;text-decoration:none;font-weight:700;padding:.7rem 1.35rem;border-radius:999px;border:0;font:inherit;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--line)}
+.link{background:none;border:0;color:#B3261E;font:inherit;font-weight:700;cursor:pointer;padding:.25rem}
+.link.neutral{color:var(--muted)}
+[hidden]{display:none!important}
+main{padding:2rem 0 4rem}
+.lead{color:var(--muted);max-width:40rem}
+.login-box{max-width:24rem;border:1px solid var(--line);border-radius:12px;padding:1.5rem;margin:2rem auto;display:grid;gap:.9rem}
+.login-box h2{margin:0;color:var(--plum)}
+.login-box input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.6rem}
+.bar{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin:1.25rem 0}
+#status{font-weight:700;color:var(--plum)}
+.row{border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:.9rem;display:grid;gap:.8rem}
+.ph{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap}
+.pv{flex:none;width:4.2rem;height:5.2rem;border-radius:8px;background:var(--lilac);display:grid;place-items:center;overflow:hidden;font-size:.7rem;color:var(--muted);text-align:center}
+.pv img{width:100%;height:100%;object-fit:cover}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.7rem}
+.f{display:grid;gap:.2rem;font-size:.85rem;color:var(--muted)}
+.row input[type=text],.row input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.55rem}
+.row input[type=file]{font-size:.85rem;max-width:100%}
+.step{display:flex;gap:.3rem}
+.step button{width:2.6rem;flex:none;border:1px solid var(--line);background:var(--lilac);color:var(--ink);border-radius:10px;font-size:1.2rem;cursor:pointer}
+.step input{text-align:center}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="logo">KikShop · Admin</p>
+    <a class="btn ghost" href="index.html">Ver tienda</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="login-view" class="login-box">
+    <h2>Iniciar sesión</h2>
+    <p class="lead" style="margin:0;font-size:.95rem">Ingresá con tu cuenta de administrador para editar precios, stock y fotos.</p>
+    <label class="f"><span>Email</span><input type="email" id="login-email" autocomplete="email"></label>
+    <label class="f"><span>Contraseña</span><input type="password" id="login-pass" autocomplete="current-password"></label>
+    <button type="button" class="btn" id="login-btn">Entrar</button>
+    <span id="login-msg" style="color:#B3261E;font-weight:600;font-size:.9rem"></span>
+  </div>
+
+  <div id="admin-panel" hidden>
+    <p class="lead">Cambiá precios, ofertas, stock y fotos. Tocá <strong>Guardar cambios</strong> para que se actualice en la tienda de tus clientes al instante.</p>
+    <div class="bar">
+      <button type="button" class="btn" id="a-add">+ Agregar producto</button>
+      <button type="button" class="btn" id="a-save">Guardar cambios</button>
+      <button type="button" class="link neutral" id="a-logout">Cerrar sesión</button>
+      <span id="status" role="status" aria-live="polite"></span>
+    </div>
+    <div id="rows"></div>
+  </div>
+</main>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN DE SUPABASE (MISMOS DATOS QUE index.html)
+   ========================================================= */
+var SUPABASE_URL = "https://sbblblsbvqniwdxscprp.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_8NghrDHJQJIQSI_XAKyv_w_HbXLCvDR";
+
+var sbConfigured = SUPABASE_URL.indexOf("TU-PROYECTO") === -1 && SUPABASE_ANON_KEY.indexOf("TU_ANON") === -1;
+var sb = (sbConfigured && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+var products = [];
+var deletedIds = [];
+var timer;
+
+function $(id){return document.getElementById(id)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function validPhoto(f){
+  return typeof f==="string" && (
+    /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(f) ||
+    /^https?:\/\/.+/.test(f)
+  );
+}
+function flash(m){$("status").textContent=m;clearTimeout(timer);timer=setTimeout(function(){$("status").textContent=""},4500)}
+function twoStep(btn,label,action){
+  var armed=false,t;
+  btn.onclick=function(){
+    if(armed){clearTimeout(t);action();return}
+    armed=true;btn.textContent="¿Seguro? Tocá de nuevo";
+    t=setTimeout(function(){armed=false;btn.textContent=label},3000);
+  };
+}
+function field(label,input){var l=el("label","f");l.appendChild(el("span",null,label));l.appendChild(input);return l}
+function inp(type,v,ph){
+  var i=el("input");i.type=type;
+  if(type==="number"){i.inputMode="numeric";i.min="0"}
+  i.value=(v==null||(v===0&&type==="number"&&ph))?"":v;
+  if(ph)i.placeholder=ph;
+  return i;
+}
+function resize(file,cb){
+  var r=new FileReader();
+  r.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var s=Math.min(1,700/Math.max(im.width,im.height)),cv=document.createElement("canvas");
+      cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+      var cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);
+      cb(cv.toDataURL("image/jpeg",.78));
+    };
+    im.onerror=function(){cb(null)};im.src=r.result;
+  };
+  r.onerror=function(){cb(null)};r.readAsDataURL(file);
+}
+
+async function loadProducts(){
+  if(!sb){
+    products = [
+      {id:1, name:"Crema de manos (ejemplo)", marca:"Natura", price:9000, offer:3500, stock:12, foto:"", _isNew:false}
+    ];
+    renderAdmin();
+    flash("Modo demo: configurá SUPABASE_URL y SUPABASE_ANON_KEY.");
+    return;
+  }
+  var res = await sb.from("products").select("*").order("id", {ascending:true});
+  if(res.error){
+    flash("Error al cargar productos: " + res.error.message);
+    return;
+  }
+  products = (res.data || []).map(function(p){
+    return {
+      id: p.id,
+      name: p.name || "",
+      marca: p.marca || "",
+      price: Number(p.price) || 0,
+      offer: p.offer != null && Number(p.offer) > 0 ? Number(p.offer) : null,
+      stock: Math.max(0, Math.floor(Number(p.stock)) || 0),
+      foto: p.foto || "",
+      _isNew: false
+    };
+  });
+  renderAdmin();
+}
+
+function renderAdmin(){
+  var box=$("rows");box.textContent="";
+  products.forEach(function(p,i){
+    var r=el("div","row"),top=el("div","ph"),pv=el("div","pv");
+    function showPv(){
+      pv.textContent="";
+      if(validPhoto(p.foto)){var im=el("img");im.alt="";im.src=p.foto;pv.appendChild(im)}
+      else pv.textContent="Sin foto";
+    }
+    showPv();
+
+    var side=el("div"),up=inp("file");up.accept="image/*";
+    up.onchange=function(){
+      var f=up.files&&up.files[0];if(!f)return;
+      flash("Procesando foto…");
+      resize(f,function(d){
+        if(!d){flash("No se pudo leer esa foto");return}
+        p.foto=d;showPv();flash("Foto lista. Tocá Guardar cambios.");
+      });
+    };
+    var quitar=el("button","link neutral","Quitar foto");
+    quitar.type="button";
+    quitar.onclick=function(){p.foto="";showPv();flash("Tocá Guardar cambios.")};
+    side.appendChild(up);side.appendChild(quitar);
+    top.appendChild(pv);top.appendChild(side);r.appendChild(top);
+
+    var name=inp("text",p.name),marca=inp("text",p.marca);
+    name.onchange=function(){p.name=name.value.trim();flash("Falta guardar cambios.")};
+    marca.onchange=function(){p.marca=marca.value.trim();flash("Falta guardar cambios.")};
+    var price=inp("number",p.price),offer=inp("number",p.offer||"","Sin oferta"),stock=inp("number",p.stock);
+    price.onchange=function(){
+      var v=parseFloat(price.value);if(!(v>0)){price.value=p.price;return}
+      p.price=v;if(p.offer>=v){p.offer=null;offer.value=""}
+      flash("Falta guardar cambios.");
+    };
+    offer.onchange=function(){
+      if(offer.value===""){p.offer=null;flash("Falta guardar cambios.");return}
+      var v=parseFloat(offer.value);
+      if(v>0&&v<p.price){p.offer=v;flash("Falta guardar cambios.")}
+      else{offer.value=p.offer||"";flash("La oferta debe ser menor al precio")}
+    };
+    function setStock(n){n=Math.max(0,Math.floor(Number(n))||0);p.stock=n;stock.value=n;flash("Falta guardar cambios.")}
+    stock.onchange=function(){setStock(stock.value)};
+    var mi=el("button",null,"−"),pl=el("button",null,"+");mi.type=pl.type="button";
+    mi.setAttribute("aria-label","Restar uno");pl.setAttribute("aria-label","Sumar uno");
+    mi.onclick=function(){setStock(p.stock-1)};pl.onclick=function(){setStock(p.stock+1)};
+    var st=el("div","step");st.appendChild(mi);st.appendChild(stock);st.appendChild(pl);
+    var sl=el("div","f");sl.appendChild(el("span",null,"Stock"));sl.appendChild(st);
+
+    var fs=el("div","fields");
+    [field("Nombre",name),field("Marca",marca),field("Precio",price),field("Precio de oferta",offer)].forEach(function(x){fs.appendChild(x)});
+    fs.appendChild(sl);r.appendChild(fs);
+
+    var del=el("button","link","Eliminar producto");del.type="button";
+    twoStep(del,"Eliminar producto",function(){
+      if(!p._isNew && p.id) deletedIds.push(p.id);
+      products.splice(i,1);renderAdmin();flash("Falta guardar cambios.");
+    });
+    r.appendChild(del);box.appendChild(r);
+  });
+}
+
+async function guardar(){
+  for(var i=0;i<products.length;i++){
+    var p=products[i];
+    if(!String(p.name).trim()||!(p.price>0)){
+      flash("Revisá el producto "+(i+1)+": falta el nombre o el precio.");
+      return;
+    }
+  }
+  if(!sb){
+    flash("Configurá SUPABASE_URL y SUPABASE_ANON_KEY para guardar.");
+    return;
+  }
+  var btn=$("a-save");btn.disabled=true;flash("Guardando en Supabase…");
+  try{
+    if(deletedIds.length){
+      var dRes = await sb.from("products").delete().in("id", deletedIds);
+      if(dRes.error) throw dRes.error;
+      deletedIds = [];
+    }
+    var toInsert = products.filter(function(p){return p._isNew}).map(function(p){
+      return {name:p.name, marca:p.marca, price:p.price, offer:p.offer||null, stock:p.stock, foto:p.foto||""};
+    });
+    var toUpdate = products.filter(function(p){return !p._isNew}).map(function(p){
+      return {id:p.id, name:p.name, marca:p.marca, price:p.price, offer:p.offer||null, stock:p.stock, foto:p.foto||""};
+    });
+    if(toInsert.length){
+      var iRes = await sb.from("products").insert(toInsert);
+      if(iRes.error) throw iRes.error;
+    }
+    if(toUpdate.length){
+      var uRes = await sb.from("products").upsert(toUpdate);
+      if(uRes.error) throw uRes.error;
+    }
+    await loadProducts();
+    flash("Listo, la tienda se actualizó en la base de datos.");
+  }catch(err){
+    console.error(err);
+    flash("Error al guardar: " + (err.message || "revisá permisos/sesión."));
+  }finally{
+    btn.disabled=false;
+  }
+}
+
+$("a-add").onclick=function(){
+  products.unshift({id:Date.now(),name:"Producto nuevo",marca:"",price:1000,offer:null,stock:1,foto:"",_isNew:true});
+  renderAdmin();flash("Completá los datos del producto nuevo.");
+};
+$("a-save").onclick=guardar;
+$("login-btn").onclick=async function(){
+  if(!sb){$("login-msg").textContent="Primero configurá Supabase en el código.";return}
+  var email=$("login-email").value.trim(), pass=$("login-pass").value;
+  $("login-msg").textContent="";
+  var res=await sb.auth.signInWithPassword({email:email,password:pass});
+  if(res.error){$("login-msg").textContent="Email o contraseña incorrectos.";return}
+  $("login-view").hidden=true;$("admin-panel").hidden=false;
+  await loadProducts();
+};
+$("a-logout").onclick=async function(){
+  if(sb) await sb.auth.signOut();
+  $("admin-panel").hidden=true;$("login-view").hidden=false;
+};
+
+async function init(){
+  if(!sb){
+    $("login-view").hidden=true;$("admin-panel").hidden=false;
+    await loadProducts();
+    return;
+  }
+  var sess = await sb.auth.getSession();
+  if(sess.data && sess.data.session){
+    $("login-view").hidden=true;$("admin-panel").hidden=false;
+    await loadProducts();
+  }
+}
+init();
+</script>
+</body>
+</html>
